@@ -1,0 +1,9 @@
+load("//perl:perl_test.bzl", "perl_test")
+
+perl_test(
+    name = "empty_runfiles_dir_test",
+    srcs = ["empty_runfiles_dir_test.t"],
+    data = ["//perl/private:entrypoint.pl"],
+    env = {"ENTRYPOINT": "$(rlocationpath //perl/private:entrypoint.pl)"},
+    deps = ["//perl/runfiles"],
+)
