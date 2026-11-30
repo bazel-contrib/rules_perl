@@ -68,3 +68,10 @@ bzl_library(
     srcs = ["providers.bzl"],
     visibility = ["//perl:__subpackages__"],
 )
+
+bzl_library(
+    name = "toolchains_repo_bzl",
+    srcs = ["toolchains_repo.bzl"],
+    visibility = ["//perl:__subpackages__"],
+    deps = ["//perl:platforms_bzl"],
+)

@@ -1,6 +1,6 @@
 load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
-load(":platforms.bzl", "PLATFORMS")
 load(":toolchain.bzl", "current_exec_perl_toolchain", "current_perl_toolchain")
+load("//perl/private:toolchains_repo.bzl", "perl_toolchains")
 
 exports_files([
     "defs.bzl",
@@ -25,42 +25,24 @@ alias(
 # toolchain_type defines a name for a kind of toolchain. Our toolchains
 # declare that they have this type. Our rules request a toolchain of this type.
 # Bazel selects a toolchain of the correct type that satisfies platform
-# constraints from among registered toolchains.
-toolchain_type(
+# constraints from among registered toolchains. The types live in
+# //perl/toolchains, which loads no .bzl file, because resolution loads their
+# package in every build.
+alias(
     name = "toolchain_type",
+    actual = "//perl/toolchains:toolchain_type",
     visibility = ["//visibility:public"],
 )
 
-toolchain_type(
+alias(
     name = "exec_toolchain_type",
+    actual = "//perl/toolchains:exec_toolchain_type",
     visibility = ["//visibility:public"],
 )
 
-[
-    (
-        # Each distribution's repository carries the perl_toolchain
-        # (:toolchain_impl), built from that distribution's own %Config; the
-        # toolchain() targets here express its constraints. They should be
-        # registered by calling register_toolchains in a WORKSPACE file.
-        toolchain(
-            name = "perl_{}_toolchain".format(platform.name),
-            target_compatible_with = platform.target_compatible_with,
-            target_settings = platform.target_settings,
-            toolchain = "@perl_{}//:toolchain_impl".format(platform.name),
-            toolchain_type = ":toolchain_type",
-            visibility = ["//visibility:public"],
-        ),
-        toolchain(
-            name = "perl_{}_toolchain_exec".format(platform.name),
-            exec_compatible_with = platform.target_compatible_with,
-            target_settings = platform.target_settings,
-            toolchain = "@perl_{}//:toolchain_impl".format(platform.name),
-            toolchain_type = ":exec_toolchain_type",
-            visibility = ["//visibility:public"],
-        ),
-    )
-    for platform in PLATFORMS
-]
+# The same toolchains rules_perl registers from @perl_toolchains, kept here so
+# their labels stay valid for a register_toolchains of a single perl.
+perl_toolchains()
 
 # This rule exists so that the current perl toolchain can be used in the `toolchains` attribute of
 # other rules, such as genrule. It allows exposing a perl_toolchain after toolchain resolution has
@@ -99,6 +81,7 @@ bzl_library(
     deps = [
         ":platforms_bzl",
         ":repo_bzl",
+        "//perl/private:toolchains_repo_bzl",
         "@bazel_tools//tools:bzl_srcs",
     ],
 )

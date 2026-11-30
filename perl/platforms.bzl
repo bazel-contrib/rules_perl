@@ -125,6 +125,7 @@ def perl_toolchain_labels(kind):
         kind: `toolchain` or `toolchain_exec`.
 
     Returns:
-        A list of labels under `@rules_perl//perl`.
+        A list of labels in `@perl_toolchains`, the repository `perl_repos`
+        creates.
     """
-    return ["@rules_perl//perl:perl_{}_{}".format(p.name, kind) for p in PLATFORMS]
+    return ["@perl_toolchains//:perl_{}_{}".format(p.name, kind) for p in PLATFORMS]

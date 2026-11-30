@@ -20,7 +20,7 @@ filegroup(
 # The compile flags, loadable-object extension and import library come from
 # this distribution's own %Config; see perl_download in
 # @rules_perl//perl:repo.bzl. manual: reached through the toolchain() targets
-# in @rules_perl//perl during resolution, never by wildcard.
+# in @perl_toolchains during resolution, never by wildcard.
 perl_toolchain(
     name = "toolchain_impl",
     cc = {cc},

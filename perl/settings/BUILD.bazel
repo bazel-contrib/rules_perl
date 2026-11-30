@@ -5,11 +5,24 @@
 # can load XS modules; on Linux it picks the fully static perl (off, the
 # default) or the dynamically linked glibc one (on). Every toolchain names in
 # its target_settings the values that select it; see //perl:platforms.bzl.
+#
+# Toolchain resolution loads this package in every build, so it must not load
+# a .bzl file of rules_perl. DISTRIBUTIONS is therefore spelled out rather
+# than loaded from //perl:platforms.bzl; a distribution missing here makes the
+# toolchains naming its config_setting fail to resolve.
 
 load("@bazel_skylib//rules:common_settings.bzl", "bool_flag", "string_flag")
-load("//perl:platforms.bzl", "DISTRIBUTIONS")
 
 package(default_visibility = ["//visibility:public"])
+
+# For //test/toolchain_loads.
+exports_files(["BUILD.bazel"])
+
+# The vendors in //perl:platforms.bzl's PLATFORMS, as in its DISTRIBUTIONS.
+DISTRIBUTIONS = [
+    "perl",
+    "strawberry",
+]
 
 string_flag(
     name = "distribution",

@@ -1,0 +1,19 @@
+# The toolchain types of rules_perl. Every build of a module that registers
+# the rules_perl toolchains loads this package during toolchain resolution, so
+# it must not load any .bzl file. //perl:toolchain_type and
+# //perl:exec_toolchain_type are aliases of these.
+
+# For //test/toolchain_loads.
+exports_files(["BUILD.bazel"])
+
+# The perl a target is built for. Our rules request a toolchain of this type.
+toolchain_type(
+    name = "toolchain_type",
+    visibility = ["//visibility:public"],
+)
+
+# The perl that runs build actions such as xsubpp.
+toolchain_type(
+    name = "exec_toolchain_type",
+    visibility = ["//visibility:public"],
+)

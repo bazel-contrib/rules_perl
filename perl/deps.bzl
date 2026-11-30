@@ -2,6 +2,7 @@
 
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 load("//perl:repo.bzl", _perl_download = "perl_download")
+load("//perl/private:toolchains_repo.bzl", "perl_toolchains_repo")
 load(":platforms.bzl", "PLATFORMS", "perl_toolchain_labels")
 
 perl_download = _perl_download
@@ -15,6 +16,10 @@ def perl_repos():
             integrity = platform.integrity,
             urls = platform.urls,
         )
+
+    # The toolchain() targets to register, in a repository whose BUILD file
+    # loads nothing; see toolchains_repo.bzl.
+    perl_toolchains_repo(name = "perl_toolchains")
 
 # buildifier: disable=unnamed-macro
 def perl_register_toolchains():
