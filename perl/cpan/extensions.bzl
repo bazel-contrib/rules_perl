@@ -84,7 +84,7 @@ def _cpan_impl(module_ctx):
         reproducible = True,
         root_module_direct_deps = root_module_direct_deps,
         root_module_direct_dev_deps = root_module_direct_dev_deps,
-        **metadata
+        **metadata,
     )
 
 cpan = module_extension(
