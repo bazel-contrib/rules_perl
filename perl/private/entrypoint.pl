@@ -33,9 +33,9 @@ my $config = decode_json($json_text);
 my $includes = $config->{includes} // [];
 my $perlopt = $config->{perlopt} // [];
 
-# Create RUNFILES_DIR if not set
+# Create RUNFILES_DIR if not set or empty
 my $runfiles = $ENV{RUNFILES_DIR};
-unless (defined $runfiles) {
+unless (defined $runfiles && length $runfiles) {
     my $manifest = $ENV{RUNFILES_MANIFEST_FILE}
         or die "RUNFILES_DIR is not set and RUNFILES_MANIFEST_FILE is not provided.\n";
 
