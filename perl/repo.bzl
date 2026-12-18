@@ -84,6 +84,12 @@ def _perl_download_impl(ctx):
         },
     )
 
+    # Everything above comes from the attributes and the hash-checked archive,
+    # so Bazel 8.3+ may keep the repository in its repo contents cache.
+    if hasattr(ctx, "repo_metadata"):
+        return ctx.repo_metadata(reproducible = True)
+    return None
+
 perl_download = repository_rule(
     implementation = _perl_download_impl,
     attrs = {
