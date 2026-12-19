@@ -350,6 +350,10 @@ def _cpan_distribution_archive_impl(repository_ctx):
         includes = includes,
     ))
 
+    # Bazel `< 8.3.0` lacks repository_ctx.repo_metadata
+    if repository_ctx.attr.sha256 and hasattr(repository_ctx, "repo_metadata"):
+        return repository_ctx.repo_metadata(reproducible = True)
+
     return {
         "distribution": repository_ctx.attr.distribution,
         "hubs": repository_ctx.attr.hubs,
