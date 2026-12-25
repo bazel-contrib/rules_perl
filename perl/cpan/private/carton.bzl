@@ -17,6 +17,23 @@ The `cpan` extension turns each hub's lock file into two kinds of repository:
 # Where the archive named by a snapshot entry's `pathname` is.
 _CPAN_AUTHORS_URL = "https://cpan.metacpan.org/authors/id/"
 
+# BackPAN keeps every archive ever uploaded to CPAN under the same paths,
+# including the ones that have since been deleted from CPAN.
+_BACKPAN_AUTHORS_URL = "https://backpan.perl.org/authors/id/"
+
+def _with_backpan(urls):
+    """The URLs, then BackPAN's copy of each of them that is on CPAN.
+
+    Bazel tries the URLs in order, so BackPAN is used only when CPAN fails,
+    for example when an author has deleted the archive from CPAN.
+    """
+    mirrors = [
+        _BACKPAN_AUTHORS_URL + url[len(_CPAN_AUTHORS_URL):]
+        for url in urls
+        if url.startswith(_CPAN_AUTHORS_URL)
+    ]
+    return urls + [url for url in mirrors if url not in urls]
+
 def _sanitize_bin(bin):
     """The target name of a `bins` entry: `bin/cloc` becomes `bin_cloc`."""
     return bin.replace("/", "_").replace(":", "")
@@ -547,7 +564,8 @@ def create_repos(plan):
             hubs = json.encode(attrs["hubs"]),
             sha256 = attrs["sha256"],
             strip_prefix = attrs["strip_prefix"],
-            urls = attrs["urls"],
+            # Only with a hash, which makes sure a mirror serves the same bytes.
+            urls = _with_backpan(attrs["urls"]) if attrs["sha256"] else attrs["urls"],
         )
 
     for name, attrs in plan.hubs.items():
