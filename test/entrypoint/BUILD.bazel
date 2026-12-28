@@ -7,3 +7,11 @@ perl_test(
     env = {"ENTRYPOINT": "$(rlocationpath //perl/private:entrypoint.pl)"},
     deps = ["//perl/runfiles"],
 )
+
+perl_test(
+    name = "exit_code_test",
+    srcs = ["exit_code_test.t"],
+    data = ["//perl/private:entrypoint.pl"],
+    env = {"ENTRYPOINT": "$(rlocationpath //perl/private:entrypoint.pl)"},
+    deps = ["//perl/runfiles"],
+)

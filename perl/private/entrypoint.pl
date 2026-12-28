@@ -90,6 +90,8 @@ if (defined $ENV{RULES_PERL_DEBUG}) {
     warn "[DEBUG] Subprocess command: @cmd\n";
 }
 
-# Run the command in a subprocess, exit with its code
+# Run the command in a subprocess, exit with its code, or with 128 plus the
+# number of the signal that killed it, as a shell does
 my $exit = system(@cmd);
-exit($exit >> 8);
+my $signal = $exit & 127;
+exit($signal ? 128 + $signal : $exit >> 8);
