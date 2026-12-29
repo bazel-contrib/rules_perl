@@ -33,20 +33,10 @@ my $config = decode_json($json_text);
 my $includes = $config->{includes} // [];
 my $perlopt = $config->{perlopt} // [];
 
-# Create RUNFILES_DIR if not set or empty
-my $runfiles = $ENV{RUNFILES_DIR};
-unless (defined $runfiles && length $runfiles) {
-    my $manifest = $ENV{RUNFILES_MANIFEST_FILE}
-        or die "RUNFILES_DIR is not set and RUNFILES_MANIFEST_FILE is not provided.\n";
-
-    # Create a temporary runfiles directory
-    $runfiles = tempdir(CLEANUP => 1);
-    if (defined $ENV{RULES_PERL_DEBUG}) {
-        warn "[DEBUG] RUNFILES_DIR created: $runfiles\n";
-    }
-    $ENV{RUNFILES_DIR} = $runfiles;
-
-    # Copy entries from manifest
+# Read the [runfiles path, real path] pairs of a runfiles manifest
+sub read_manifest {
+    my ($manifest) = @_;
+    my @entries;
     open my $mfh, '<', $manifest or die "Failed to open manifest file '$manifest': $!\n";
     while (my $line = <$mfh>) {
         chomp $line;
@@ -59,12 +49,49 @@ unless (defined $runfiles && length $runfiles) {
         # Skip any lines which don't cleanly split into key value pairs.
         next unless defined $real_path && length $real_path;
 
-        my $dst_path = File::Spec->catfile($runfiles, $rel_path);
-        make_path(dirname($dst_path));
-        copy($real_path, $dst_path)
-            or die "Failed to copy '$real_path' to '$dst_path': $!\n";
+        push @entries, [$rel_path, $real_path];
     }
     close $mfh;
+    return @entries;
+}
+
+# The runfiles tree next to a manifest, if it holds every entry. On Windows
+# the tree often holds nothing but the manifest.
+sub runfiles_tree {
+    my ($manifest, @entries) = @_;
+    my $tree = $manifest;
+    $tree =~ s{(?:[/\\]MANIFEST|_manifest)\z}{} or return;
+    for my $entry (@entries) {
+        return unless -e File::Spec->catfile($tree, $entry->[0]);
+    }
+    return $tree;
+}
+
+# Find or create RUNFILES_DIR if not set or empty
+my $runfiles = $ENV{RUNFILES_DIR};
+unless (defined $runfiles && length $runfiles) {
+    my $manifest = $ENV{RUNFILES_MANIFEST_FILE}
+        or die "RUNFILES_DIR is not set and RUNFILES_MANIFEST_FILE is not provided.\n";
+    my @entries = read_manifest($manifest);
+
+    $runfiles = runfiles_tree($manifest, @entries);
+    unless (defined $runfiles) {
+        # Create a temporary runfiles directory
+        $runfiles = tempdir(CLEANUP => 1);
+        if (defined $ENV{RULES_PERL_DEBUG}) {
+            warn "[DEBUG] RUNFILES_DIR created: $runfiles\n";
+        }
+
+        # Copy entries from manifest
+        for my $entry (@entries) {
+            my ($rel_path, $real_path) = @$entry;
+            my $dst_path = File::Spec->catfile($runfiles, $rel_path);
+            make_path(dirname($dst_path));
+            copy($real_path, $dst_path)
+                or die "Failed to copy '$real_path' to '$dst_path': $!\n";
+        }
+    }
+    $ENV{RUNFILES_DIR} = $runfiles;
 }
 
 # Make sure RUNFILES_DIR is absolute
