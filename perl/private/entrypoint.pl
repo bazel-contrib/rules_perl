@@ -82,8 +82,14 @@ my $perl = abs_path($^X);
 # Build -I include flags
 my @inc_flags = map { ('-I', $_) } @include_paths;
 
+# Name a test script by its path in the runfiles, as `prove` would
+my $test_script = $config->{test_script};
+if (defined $test_script && $ENV{TEST_SRCDIR} && -f $test_script) {
+    $main_path = $test_script;
+}
+
 # Build the full command array
-my @cmd = ($perl, @$perlopt, @inc_flags, $main_path, @extra_args);
+my @cmd = ($perl, @$perlopt, @inc_flags, '--', $main_path, @extra_args);
 
 # Debug output if RULES_PERL_DEBUG is set
 if (defined $ENV{RULES_PERL_DEBUG}) {

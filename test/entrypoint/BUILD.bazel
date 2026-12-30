@@ -1,6 +1,11 @@
 load("//perl:perl_test.bzl", "perl_test")
 
 perl_test(
+    name = "script_path_test",
+    srcs = ["script_path_test.t"],
+)
+
+perl_test(
     name = "empty_runfiles_dir_test",
     srcs = ["empty_runfiles_dir_test.t"],
     data = ["//perl/private:entrypoint.pl"],
