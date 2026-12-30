@@ -166,7 +166,7 @@ def _rlocationpath(file, workspace_name):
 
     return "{}/{}".format(workspace_name, file.short_path)
 
-def _perl_binary_implementation(ctx):
+def _perl_binary_implementation(ctx, test = False):
     toolchain = ctx.toolchains["@rules_perl//perl:toolchain_type"].perl_runtime
     interpreter = toolchain.interpreter
 
@@ -207,6 +207,7 @@ def _perl_binary_implementation(ctx):
                 _rlocationpath(src, ctx.workspace_name)
                 for src in depset(transitive = [transitive_sources.srcs, toolchain.runtime]).to_list()
             ],
+            "test_script": main.short_path if test else None,
         }),
     )
 
@@ -237,7 +238,7 @@ def _perl_binary_implementation(ctx):
     ]
 
 def _perl_test_implementation(ctx):
-    return _perl_binary_implementation(ctx)
+    return _perl_binary_implementation(ctx, test = True)
 
 perl_binary = rule(
     attrs = _EXECUTABLE_PERL_ATTRS,
